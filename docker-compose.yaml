@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  vllm-qwen:
+    build: .
+    image: vllm-qwen3-8b:latest
+    container_name: vllm-qwen3-8b
+    runtime: nvidia                 # enable GPU access
+    environment:
+      - HF_TOKEN=${HF_TOKEN}       # provide your token via .env or export
+    ports:
+      - "8000:8000"                # host:container
+    volumes:
+      - model-cache:/workspace/vllm/.cache/huggingface   # persist downloaded model
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  model-cache:
